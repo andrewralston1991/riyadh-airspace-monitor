@@ -7,11 +7,30 @@ LON = 46.6753
 RADIUS_NM = 60
 NTFY_TOPIC = os.environ["NTFY_TOPIC"]
 
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+}
+
+ENDPOINTS = [
+    f"https://api.adsb.lol/v2/point/{LAT}/{LON}/{RADIUS_NM}",
+    f"https://opendata.adsb.fi/api/v2/lat/{LAT}/lon/{LON}/dist/{RADIUS_NM}",
+    f"https://api.airplanes.live/v2/point/{LAT}/{LON}/{RADIUS_NM}",
+]
+
 def get_aircraft_count():
-    url = f"https://api.airplanes.live/v2/point/{LAT}/{LON}/{RADIUS_NM}"
-    response = requests.get(url, timeout=15)
-    response.raise_for_status()
-    return len(response.json().get("ac", []))
+    last_error = None
+    for url in ENDPOINTS:
+        try:
+            response = requests.get(url, headers=HEADERS, timeout=15)
+            response.raise_for_status()
+            data = response.json()
+            count = len(data.get("ac", []))
+            print(f"Success from {url.split('/')[2]}: {count} aircraft")
+            return count
+        except Exception as e:
+            print(f"Skipping {url.split('/')[2]}: {e}")
+            last_error = e
+    raise last_error
 
 def send_alert():
     requests.post(
@@ -37,7 +56,7 @@ def main():
                 send_alert()
                 print("Alert sent.")
     except Exception as e:
-        print(f"API check failed (not alerting): {e}")
+        print(f"All API checks failed (not alerting): {e}")
 
 if __name__ == "__main__":
     main()
