@@ -1,5 +1,4 @@
 import os
-import time
 import requests
 
 # Bounding box roughly 60 NM (~111 km) around Riyadh (24.7136, 46.6753)
@@ -28,7 +27,7 @@ def get_aircraft_count():
 def send_alert():
     requests.post(
         f"https://ntfy.sh/{NTFY_TOPIC}",
-        data="0 aircraft detected within 60 NM of Riyadh on Flightradar24 (confirmed twice).",
+        data="0 aircraft detected within 60 NM of Riyadh on Flightradar24.",
         headers={
             "Title": "Riyadh Airspace Alert",
             "Priority": "urgent",
@@ -40,14 +39,10 @@ def send_alert():
 def main():
     try:
         count = get_aircraft_count()
-        print(f"First check: {'1+ aircraft' if count > 0 else '0 aircraft'} in Riyadh bounds")
+        print(f"Check: {'1+ aircraft' if count > 0 else '0 aircraft'} in Riyadh bounds")
         if count == 0:
-            time.sleep(20)
-            second_count = get_aircraft_count()
-            print(f"Second check: {'1+ aircraft' if second_count > 0 else '0 aircraft'} in Riyadh bounds")
-            if second_count == 0:
-                send_alert()
-                print("Alert sent.")
+            send_alert()
+            print("Alert sent.")
     except Exception as e:
         print(f"FR24 API check failed (not alerting): {e}")
 
