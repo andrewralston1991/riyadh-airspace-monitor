@@ -3,7 +3,7 @@ import requests
 
 # Bounding box roughly 20 NM around Riyadh (24.7136, 46.6753)
 # Format: north,south,west,east
-BOUNDS = "25.0469,24.3803,46.3084,47.0422"
+BOUNDS = "25.4636,23.9636,45.8497,47.5009"
 
 FR24_API_KEY = os.environ["FR24APIKEY2026"]
 NTFY_TOPIC = os.environ["NTFY_TOPIC"]
@@ -27,7 +27,7 @@ def get_aircraft_count():
 def send_alert():
     requests.post(
         f"https://ntfy.sh/{NTFY_TOPIC}",
-        data="0 aircraft detected within 60 NM of Riyadh on Flightradar24.",
+        data="0 aircraft detected within 45 NM of Riyadh on Flightradar24.",
         headers={
             "Title": "Riyadh Airspace Alert",
             "Priority": "urgent",
