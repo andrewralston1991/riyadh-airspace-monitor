@@ -1,9 +1,9 @@
 import os
 import requests
 
-# Bounding box roughly 60 NM (~111 km) around Riyadh (24.7136, 46.6753)
+# Bounding box roughly 20 NM around Riyadh (24.7136, 46.6753)
 # Format: north,south,west,east
-BOUNDS = "25.7136,23.7136,45.5753,47.7753"
+BOUNDS = "25.0469,24.3803,46.3084,47.0422"
 
 FR24_API_KEY = os.environ["FR24APIKEY2026"]
 NTFY_TOPIC = os.environ["NTFY_TOPIC"]
